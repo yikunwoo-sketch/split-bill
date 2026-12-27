@@ -1,5 +1,5 @@
-/* 영수증 N빵 정산 — 경량 오프라인 캐시 서비스 워커 */
-const CACHE_NAME = 'split-bill-v1';
+/* 영수증 N빵 정산 — 경량 오프라인 캐시 서비스 워커 (v2: OCR CDN은 네트워크 우선 통과) */
+const CACHE_NAME = 'split-bill-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -34,7 +34,19 @@ self.addEventListener('fetch', (event) => {
 
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
-  if (url.origin !== self.location.origin) return;
+
+  // 외부 요청(Tesseract.js OCR CDN, 언어 데이터 등)은 캐시에 넣지 않고
+  // 네트워크 우선으로 그대로 통과시킨다. 실패 시 저장된 사본이 있으면 그것만 쓴다.
+  if (url.origin !== self.location.origin) {
+    event.respondWith(
+      fetch(req).catch(() =>
+        caches.match(req)
+          .then((hit) => hit || Response.error())
+          .catch(() => Response.error())
+      )
+    );
+    return;
+  }
 
   // 페이지 이동은 네트워크 우선(최신 HTML), 실패 시 캐시된 index.html
   if (req.mode === 'navigate') {

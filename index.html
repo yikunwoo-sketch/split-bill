@@ -605,6 +605,137 @@
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; scroll-behavior: auto !important; }
   }
+  /* ---------- 영수증 사진 · OCR ---------- */
+  .hero-actions .photo-pick { grid-column: 1 / -1; }
+  .photo-pick { cursor: pointer; }
+  .photo-zone { display: flex; flex-direction: column; gap: 8px; }
+  .photo-zone > .photo-pick { width: 100%; }
+  .photo-card {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+    background: var(--fill);
+    border-radius: var(--radius-in);
+    padding: 10px;
+  }
+  .photo-thumb-btn {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    background: var(--card);
+    border-radius: 10px;
+    overflow: hidden;
+    width: 104px;
+    min-width: 104px;
+    height: 128px;
+    cursor: zoom-in;
+    flex: 0 0 auto;
+  }
+  .photo-thumb-btn:active { transform: scale(.98); }
+  .photo-thumb-btn img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .photo-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .photo-title { font-size: 14px; font-weight: 700; }
+  .photo-note { font-size: 12px; line-height: 1.4; color: var(--amber); font-weight: 600; }
+  .photo-note:empty { display: none; }
+  .photo-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .photo-actions .btn { flex: 1 1 auto; }
+  .photo-card .btn { background: var(--card); }
+  .photo-card .btn.primary { background: var(--key); color: var(--on-key); }
+  .ocr-panel {
+    background: var(--fill);
+    border-radius: var(--radius-in);
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ocr-progress { display: flex; flex-direction: column; gap: 8px; }
+  .ocr-status { font-size: 13.5px; font-weight: 600; }
+  .progress-track {
+    position: relative;
+    height: 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--quiet) 22%, transparent);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--key);
+    transition: width 160ms ease-out;
+  }
+  .progress-fill.indeterminate {
+    width: 38%;
+    animation: ocrSlide 1.15s ease-in-out infinite;
+  }
+  @keyframes ocrSlide {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(280%); }
+  }
+  .ocr-result { display: flex; flex-direction: column; gap: 10px; }
+  .ocr-banner { font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+  .ocr-banner .ocr-sub { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 400; color: var(--quiet); }
+  .ocr-preview { display: flex; flex-direction: column; gap: 6px; }
+  .ocr-preview-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    background: var(--card);
+    border-radius: 10px;
+    padding: 7px 10px;
+  }
+  .ocr-preview-kind {
+    font-size: 11.5px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 2px 8px;
+    background: var(--fill);
+    color: var(--quiet);
+    flex: 0 0 auto;
+  }
+  .ocr-preview-kind.alcohol { background: var(--amber-bg); color: var(--amber); }
+  .ocr-preview-name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ocr-preview-amt { font-weight: 700; white-space: nowrap; }
+  .ocr-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ocr-actions .btn { flex: 1 1 120px; }
+  .ocr-raw {
+    margin: 0;
+    background: var(--card);
+    border-radius: 10px;
+    padding: 10px 11px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 240px;
+    overflow: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .ocr-error { display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.5; }
+  .ocr-error .btn { align-self: flex-start; }
+  .photo-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(0 0 0 / .82);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: max(16px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+  }
+  .photo-modal img {
+    max-width: 100%;
+    max-height: 78vh;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #FFFFFF;
+    box-shadow: 0 12px 40px rgb(0 0 0 / .45);
+  }
+  .photo-modal .btn { min-width: 120px; }
 </style>
 </head>
 <body>
@@ -648,6 +779,7 @@
       <span id="diffMeta">금액을 입력해 주세요</span>
     </div>
     <div class="hero-actions">
+      <label class="btn photo-pick" for="receiptFileInput">영수증 사진 올리기</label>
       <button type="button" class="btn" id="addItemBtn">+ 항목 추가</button>
       <button type="button" class="btn" id="heroResetBtn" data-normal="초기화" data-armed="한 번 더 탭">초기화</button>
       <button type="button" class="btn primary" id="copyBtnHero" data-normal="문구 복사" data-copied="복사됨 ✓">문구 복사</button>
@@ -715,6 +847,45 @@
           <button type="button" class="btn small" id="addAlcoholBtn">+ 주류</button>
         </div>
       </div>
+      <div class="photo-zone">
+        <label class="btn small photo-pick" for="receiptFileInput" id="photoPickItems">영수증 사진 올리기</label>
+        <div class="photo-card hidden" id="photoCard">
+          <button type="button" class="photo-thumb-btn" id="photoThumbBtn" aria-label="영수증 사진 크게 보기">
+            <img id="photoThumbImg" alt="올린 영수증 사진">
+          </button>
+          <div class="photo-info">
+            <div class="photo-title">영수증 사진</div>
+            <div class="hint">사진을 탭하면 크게 볼 수 있어요.</div>
+            <div class="photo-note" id="photoNote"></div>
+            <div class="photo-actions">
+              <button type="button" class="btn small primary" id="ocrRunBtn">글자 자동 인식</button>
+              <button type="button" class="btn small" id="photoClearBtn">사진 지우기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ocr-panel hidden" id="ocrPanel" aria-live="polite">
+        <div class="ocr-progress" id="ocrProgress">
+          <div class="ocr-status" id="ocrStatus">인식 엔진 불러오는 중…</div>
+          <div class="progress-track" id="ocrProgressTrack" role="progressbar" aria-label="글자 인식 진행률">
+            <div class="progress-fill indeterminate" id="ocrProgressFill"></div>
+          </div>
+        </div>
+        <div class="ocr-result hidden" id="ocrResult">
+          <div class="ocr-banner" id="ocrBanner"></div>
+          <div class="ocr-preview" id="ocrPreview"></div>
+          <div class="ocr-actions" id="ocrActions">
+            <button type="button" class="btn small" id="ocrAppendBtn">기존에 추가</button>
+            <button type="button" class="btn small primary" id="ocrReplaceBtn">새로 덮어쓰기</button>
+          </div>
+          <button type="button" class="link-btn" id="ocrRawToggle" aria-expanded="false" aria-controls="ocrRawText">영수증 원문 보기</button>
+          <pre class="ocr-raw hidden" id="ocrRawText"></pre>
+        </div>
+        <div class="ocr-error hidden" id="ocrError">
+          <div id="ocrErrorMsg"></div>
+          <button type="button" class="btn small" id="ocrRetryBtn">다시 시도</button>
+        </div>
+      </div>
       <div class="receipt-list" id="itemList"></div>
       <div class="hint">항목 왼쪽의 <strong>[공통 / 주류]</strong> 버튼을 눌러 구분을 바꿀 수 있어요. 주류 금액은 술 마신 사람끼리만 나눕니다.</div>
       <div class="field">
@@ -773,6 +944,13 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<input type="file" id="receiptFileInput" class="hidden" accept="image/*">
+
+<div class="photo-modal hidden" id="photoModal" role="dialog" aria-modal="true" aria-label="영수증 사진 크게 보기">
+  <img id="photoModalImg" alt="영수증 사진 크게 보기">
+  <button type="button" class="btn" id="photoModalClose">닫기</button>
+</div>
+
 <noscript>
   <div style="max-width:820px;margin:14px auto;padding:14px;border-radius:14px;background:#FEF3C7;color:#B45309;font-size:14px;">
     이 계산기는 자바스크립트가 필요해요. 브라우저에서 자바스크립트를 허용한 뒤 새로고침해 주세요.
@@ -795,12 +973,13 @@
     note: 'split_note',
     items: 'split_items',
     members: 'split_members',
+    photo: 'split_receipt_photo',
     paidPrefix: 'split_paid_'
   };
 
   var store = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    set: function (k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
     remove: function (k) { try { localStorage.removeItem(k); } catch (e) {} },
     keys: function () { try { return Object.keys(localStorage); } catch (e) { return []; } }
   };
@@ -975,11 +1154,43 @@
     copyHint: $('copyHint'),
     bottomResetBtn: $('bottomResetBtn'),
     copyBtnBottom: $('copyBtnBottom'),
-    toast: $('toast')
+    toast: $('toast'),
+    receiptFileInput: $('receiptFileInput'),
+    photoCard: $('photoCard'),
+    photoThumbBtn: $('photoThumbBtn'),
+    photoThumbImg: $('photoThumbImg'),
+    photoNote: $('photoNote'),
+    ocrRunBtn: $('ocrRunBtn'),
+    photoClearBtn: $('photoClearBtn'),
+    ocrPanel: $('ocrPanel'),
+    ocrProgress: $('ocrProgress'),
+    ocrStatus: $('ocrStatus'),
+    ocrProgressTrack: $('ocrProgressTrack'),
+    ocrProgressFill: $('ocrProgressFill'),
+    ocrResult: $('ocrResult'),
+    ocrBanner: $('ocrBanner'),
+    ocrPreview: $('ocrPreview'),
+    ocrActions: $('ocrActions'),
+    ocrAppendBtn: $('ocrAppendBtn'),
+    ocrReplaceBtn: $('ocrReplaceBtn'),
+    ocrRawToggle: $('ocrRawToggle'),
+    ocrRawText: $('ocrRawText'),
+    ocrError: $('ocrError'),
+    ocrErrorMsg: $('ocrErrorMsg'),
+    ocrRetryBtn: $('ocrRetryBtn'),
+    photoModal: $('photoModal'),
+    photoModalImg: $('photoModalImg'),
+    photoModalClose: $('photoModalClose')
   };
 
   var state = loadState();
   var newMemberDrinks = true;
+  var photo = { dataUrl: null, sourceUrl: null, objectUrl: null };
+  var ocrResultData = null;
+  var ocrRaw = '';
+  var ocrBusy = false;
+  var ocrApplied = false;
+  var tessPromise = null;
 
   /* ---------- 계산 ---------- */
   function applyRounding(val, unit, mode) {
@@ -1355,6 +1566,467 @@
     toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, ms || 2400);
   }
 
+  /* ---------- 영수증 사진 · 무료 OCR (Tesseract.js) ---------- */
+  var TESSERACT_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  var ALCOHOL_WORDS = ['소주', '맥주', '참이슬', '진로', '처음처럼', '새로', '테라', '카스', '켈리', '생맥', '하이볼', '막걸리', '청하', '와인', '위스키', '주류', '술', '사케', '소맥', '병맥', '맥주병', '소주병', 'beer', 'wine', 'soju', 'whisky', 'whiskey', 'vodka', 'highball'];
+  var NOISE_WORDS = ['합계', '총액', '총계', '결제금액', '받을금액', '받은금액', '거스름돈', '부가세', '과세', '면세', '공급가', '카드', '승인', '할부', '현금영수증', '사업자', '대표자', '전화', '주소', '일시', '거래', '주문번호', '할인', '포인트', '쿠폰', '영수증', '테이블', '주문', '매장', '가맹', '전표', '단가', '수량', '금액', '품명', '신용', '체크', '현금', '번호', '거스름', '감사합니다', '함계', '합게', '총게', '부가새', '대표'];
+
+  function isNoiseLine(line) {
+    var s = line.replace(/\s+/g, ' ');
+    for (var i = 0; i < NOISE_WORDS.length; i++) {
+      if (s.indexOf(NOISE_WORDS[i]) !== -1) return true;
+    }
+    if (/\d{4}\s*[-./]\s*\d{1,2}\s*[-./]\s*\d{1,2}/.test(s)) return true;
+    if (/\d{1,2}\s*:\s*\d{2}/.test(s)) return true;
+    if (/\d{2,4}\s*-\s*\d{2,4}\s*-\s*\d{2,4}/.test(s)) return true;
+    return false;
+  }
+
+  function extractAmounts(line) {
+    var out = [];
+    var re = /(\d{1,3}(?:,\d{3})+|\d+)(\s*원)?/g;
+    var m;
+    while ((m = re.exec(line)) !== null) {
+      var start = m.index;
+      var end = start + m[0].length;
+      var before = start > 0 ? line.charAt(start - 1) : '';
+      var after = end < line.length ? line.charAt(end) : '';
+      if (/[-:./~]/.test(before) || /[-:./~]/.test(after)) continue;
+      var raw = m[1].replace(/,/g, '');
+      var val = parseInt(raw, 10);
+      if (!Number.isFinite(val)) continue;
+      if (val < 100 || val > 10000000) continue;
+      out.push({ value: val, start: start, end: end, raw: m[1] });
+    }
+    return out;
+  }
+
+  function cleanItemName(text) {
+    var s = String(text || '');
+    s = s.replace(/[\u3000\t]+/g, ' ');
+    s = s.replace(/\d{1,3}(?:,\d{3})+/g, ' ');
+    s = s.replace(/\b\d{3,}\b/g, ' ');
+    s = s.replace(/(?:x|×|\*)\s*\d{1,3}\b/gi, ' ');
+    s = s.replace(/\s+\d{1,3}\s*(?:개|병|잔|인분|장|접시|그릇|ea|EA|PC|pc)?\s*$/g, ' ');
+    s = s.replace(/^\s*\d{1,3}\s*[.)\-:]\s*/, ' ');
+    s = s.replace(/[\s:·|_\-=~*#.,]+$/g, '');
+    s = s.replace(/^[\s:·|_\-=~*#.,]+/g, '');
+    s = s.replace(/\s{2,}/g, ' ').trim();
+    return s.slice(0, 40);
+  }
+
+  function hasLetter(s) { return /[가-힣a-zA-Z]/.test(s); }
+
+  function classifyKind(name) {
+    var lower = String(name || '').toLowerCase();
+    for (var i = 0; i < ALCOHOL_WORDS.length; i++) {
+      if (lower.indexOf(ALCOHOL_WORDS[i].toLowerCase()) !== -1) return 'alcohol';
+    }
+    return 'common';
+  }
+
+  function parseReceiptText(text) {
+    var lines = String(text || '').split(/\r?\n/);
+    var items = [];
+    var pendingName = '';
+    lines.forEach(function (rawLine) {
+      var line = String(rawLine || '').replace(/[\u3000]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!line) return;
+      if (isNoiseLine(line)) { pendingName = ''; return; }
+      var amounts = extractAmounts(line);
+      if (amounts.length === 0) {
+        var nameOnly = cleanItemName(line);
+        if (nameOnly && hasLetter(nameOnly) && nameOnly.length >= 2 && nameOnly.length <= 30 && !/\d{4,}/.test(line)) {
+          pendingName = nameOnly;
+        } else {
+          pendingName = '';
+        }
+        return;
+      }
+      // 단가·수량·금액 3열이면 줄의 마지막(합계 금액) 열을 우선 채택
+      var last = amounts[amounts.length - 1];
+      var prefix = line.slice(0, last.start);
+      var name = cleanItemName(prefix);
+      if (!name || !hasLetter(name)) {
+        var rest = cleanItemName(line.slice(last.end));
+        name = (rest && hasLetter(rest)) ? rest : (pendingName || '');
+      }
+      pendingName = '';
+      if (!name || !hasLetter(name)) return;
+      if (name.length > 40) name = name.slice(0, 40);
+      items.push({ name: name, amount: last.value, kind: classifyKind(name) });
+    });
+    return items;
+  }
+
+  function loadPhotoFromStore() {
+    var saved = store.get(K.photo);
+    if (saved && saved.indexOf('data:image') === 0) {
+      photo.dataUrl = saved;
+      photo.sourceUrl = saved;
+    }
+  }
+
+  function renderPhoto() {
+    var has = !!photo.dataUrl;
+    el.photoCard.classList.toggle('hidden', !has);
+    if (has) el.photoThumbImg.src = photo.dataUrl;
+    else el.photoThumbImg.removeAttribute('src');
+  }
+
+  function openPhotoModal() {
+    if (!photo.dataUrl) return;
+    el.photoModalImg.src = photo.dataUrl;
+    el.photoModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    try { el.photoModalClose.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function closePhotoModal() {
+    if (el.photoModal.classList.contains('hidden')) return;
+    el.photoModal.classList.add('hidden');
+    el.photoModalImg.removeAttribute('src');
+    document.body.style.overflow = '';
+  }
+
+  function clearOcrPanel() {
+    ocrResultData = null;
+    ocrRaw = '';
+    ocrApplied = false;
+    el.ocrPanel.classList.add('hidden');
+    el.ocrProgress.classList.add('hidden');
+    el.ocrResult.classList.add('hidden');
+    el.ocrError.classList.add('hidden');
+    el.ocrBanner.textContent = '';
+    el.ocrPreview.innerHTML = '';
+    el.ocrRawText.textContent = '';
+    el.ocrRawText.classList.add('hidden');
+    el.ocrRawToggle.textContent = '영수증 원문 보기';
+    el.ocrRawToggle.setAttribute('aria-expanded', 'false');
+    el.ocrStatus.textContent = '';
+    el.ocrProgressFill.style.width = '0%';
+    el.ocrProgressFill.classList.remove('indeterminate');
+  }
+
+  function compressPhoto(file, maxSide, quality) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (!w || !h) throw new Error('empty image');
+          var scale = Math.min(1, maxSide / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * scale));
+          var ch = Math.max(1, Math.round(h * scale));
+          var canvas = document.createElement('canvas');
+          canvas.width = cw;
+          canvas.height = ch;
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var dataUrl = canvas.toDataURL('image/jpeg', quality);
+          URL.revokeObjectURL(url);
+          resolve(dataUrl);
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          reject(e);
+        }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('image decode failed')); };
+      img.src = url;
+    });
+  }
+
+  function handlePhotoFile(file) {
+    if (!file) return;
+    if (file.type && file.type.indexOf('image/') !== 0) {
+      toast('이미지 파일만 올릴 수 있어요.');
+      return;
+    }
+    if (photo.objectUrl) { try { URL.revokeObjectURL(photo.objectUrl); } catch (e) {} }
+    var objUrl = null;
+    try { objUrl = URL.createObjectURL(file); } catch (e) { objUrl = null; }
+    photo.objectUrl = objUrl;
+    compressPhoto(file, 900, 0.7).then(function (dataUrl) {
+      photo.dataUrl = dataUrl;
+      photo.sourceUrl = objUrl || dataUrl;
+      renderPhoto();
+      clearOcrPanel();
+      var saved = store.set(K.photo, dataUrl);
+      if (!saved) {
+        el.photoNote.textContent = '저장 공간이 부족해 새로고침하면 사진이 사라져요.';
+        toast('사진은 저장 공간이 부족해 이번 화면에서만 보여요. 새로고침하면 사라져요.', 3600);
+      } else {
+        el.photoNote.textContent = '';
+        toast('영수증 사진을 올렸어요. 글자를 자동으로 읽어볼게요.', 2400);
+      }
+      runOcr();
+    }).catch(function () {
+      toast('사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.', 3200);
+    });
+  }
+
+  function clearPhoto() {
+    photo.dataUrl = null;
+    photo.sourceUrl = null;
+    if (photo.objectUrl) { try { URL.revokeObjectURL(photo.objectUrl); } catch (e) {} photo.objectUrl = null; }
+    store.remove(K.photo);
+    el.photoNote.textContent = '';
+    clearOcrPanel();
+    renderPhoto();
+    closePhotoModal();
+    toast('영수증 사진을 지웠어요.');
+  }
+
+  function preprocessForOcr(src) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          var longSide = Math.max(w, h);
+          var scale = longSide > 1600 ? 1600 / longSide : (longSide < 800 ? Math.min(2, 1600 / longSide) : 1);
+          var cw = Math.max(1, Math.round(w * scale));
+          var ch = Math.max(1, Math.round(h * scale));
+          var canvas = document.createElement('canvas');
+          canvas.width = cw;
+          canvas.height = ch;
+          var ctx = canvas.getContext('2d', { willReadFrequently: true });
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var im = ctx.getImageData(0, 0, cw, ch);
+          var d = im.data;
+          var contrast = 1.35;
+          var intercept = 128 * (1 - contrast) + 8;
+          for (var i = 0; i < d.length; i += 4) {
+            var g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            var v = contrast * g + intercept;
+            v = v < 0 ? 0 : (v > 255 ? 255 : v);
+            d[i] = v; d[i + 1] = v; d[i + 2] = v;
+          }
+          ctx.putImageData(im, 0, 0);
+          resolve(canvas);
+        } catch (e) {
+          reject(e);
+        }
+      };
+      img.onerror = function () { reject(new Error('image decode failed')); };
+      img.src = src;
+    });
+  }
+
+  function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (!tessPromise) {
+      tessPromise = new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = TESSERACT_CDN;
+        s.async = true;
+        s.onload = function () {
+          if (window.Tesseract) resolve(window.Tesseract);
+          else reject(new Error('Tesseract not available'));
+        };
+        s.onerror = function () {
+          if (s.parentNode) s.parentNode.removeChild(s);
+          reject(new Error('Tesseract CDN load failed'));
+        };
+        document.head.appendChild(s);
+      });
+      tessPromise.catch(function () { tessPromise = null; });
+    }
+    return tessPromise;
+  }
+
+  function showOcrProgress(text, pct) {
+    el.ocrPanel.classList.remove('hidden');
+    el.ocrProgress.classList.remove('hidden');
+    el.ocrResult.classList.add('hidden');
+    el.ocrError.classList.add('hidden');
+    el.ocrStatus.textContent = text;
+    if (pct === null || pct === undefined) {
+      el.ocrProgressFill.classList.add('indeterminate');
+      el.ocrProgressFill.style.width = '';
+      el.ocrProgressTrack.removeAttribute('aria-valuenow');
+    } else {
+      el.ocrProgressFill.classList.remove('indeterminate');
+      el.ocrProgressFill.style.width = pct + '%';
+      el.ocrProgressTrack.setAttribute('aria-valuemin', '0');
+      el.ocrProgressTrack.setAttribute('aria-valuemax', '100');
+      el.ocrProgressTrack.setAttribute('aria-valuenow', String(pct));
+    }
+  }
+
+  function showOcrError(msg) {
+    el.ocrPanel.classList.remove('hidden');
+    el.ocrProgress.classList.add('hidden');
+    el.ocrResult.classList.add('hidden');
+    el.ocrError.classList.remove('hidden');
+    el.ocrErrorMsg.textContent = msg;
+  }
+
+  function renderOcrResult() {
+    if (!ocrResultData) return;
+    var items = ocrResultData.items;
+    var alcoholCount = items.filter(function (it) { return it.kind === 'alcohol'; }).length;
+    el.ocrPanel.classList.remove('hidden');
+    el.ocrProgress.classList.add('hidden');
+    el.ocrError.classList.add('hidden');
+    el.ocrResult.classList.remove('hidden');
+
+    el.ocrBanner.innerHTML = '';
+    var line = document.createElement('div');
+    line.textContent = items.length + '개 항목을 찾았어요 (주류 ' + alcoholCount + '개 자동 분류). 사진과 비교해 금액이 다른 곳만 고쳐 주세요.';
+    el.ocrBanner.appendChild(line);
+    if (ocrApplied) {
+      var sub = document.createElement('span');
+      sub.className = 'ocr-sub';
+      sub.textContent = ocrApplied === 'replace'
+        ? '영수증 내용으로 새로 채웠어요. 금액이 다르면 아래 항목에서 고쳐 주세요.'
+        : '기존 목록에 영수증 항목을 추가했어요. 금액이 다르면 아래 항목에서 고쳐 주세요.';
+      el.ocrBanner.appendChild(sub);
+    }
+
+    el.ocrPreview.innerHTML = '';
+    items.forEach(function (it) {
+      var row = document.createElement('div');
+      row.className = 'ocr-preview-row';
+      var kind = document.createElement('span');
+      kind.className = 'ocr-preview-kind' + (it.kind === 'alcohol' ? ' alcohol' : '');
+      kind.textContent = it.kind === 'alcohol' ? '주류' : '공통';
+      var name = document.createElement('span');
+      name.className = 'ocr-preview-name';
+      name.textContent = it.name;
+      var amt = document.createElement('span');
+      amt.className = 'ocr-preview-amt';
+      amt.textContent = won(it.amount) + '원';
+      row.appendChild(kind);
+      row.appendChild(name);
+      row.appendChild(amt);
+      el.ocrPreview.appendChild(row);
+    });
+
+    el.ocrActions.classList.toggle('hidden', !!ocrApplied);
+    el.ocrRawText.textContent = ocrRaw;
+  }
+
+  function isBlankPlaceholder(it) {
+    var amt = parseInt(it.amount, 10) || 0;
+    if (amt > 0) return false;
+    var n = String(it.name || '').trim();
+    return n === '' || n === '식사·안주' || n === '주류';
+  }
+
+  function applyOcr(mode) {
+    if (!ocrResultData) return;
+    var base = mode === 'append'
+      ? state.items.filter(function (it) { return !isBlankPlaceholder(it); })
+      : [];
+    var added = ocrResultData.items.map(function (it) {
+      return { id: uid('i'), name: it.name, amount: it.amount, kind: it.kind };
+    });
+    state.items = base.concat(added);
+    touch();
+    persistItems();
+    ocrApplied = mode;
+    renderItems();
+    renderMembers();
+    renderSummary();
+    renderOcrResult();
+    toast(mode === 'replace'
+      ? added.length + '개 항목으로 영수증 내용을 새로 채웠어요.'
+      : added.length + '개 항목을 기존 목록에 추가했어요.', 2800);
+  }
+
+  function handleOcrText(text) {
+    ocrRaw = String(text || '').trim();
+    var items = parseReceiptText(ocrRaw);
+    el.ocrRunBtn.disabled = false;
+    if (!items.length) {
+      ocrResultData = null;
+      ocrApplied = false;
+      showOcrError('영수증에서 금액 항목을 찾지 못했어요. 사진을 보면서 아래에 직접 입력해 주세요.');
+      toast('글자로 항목을 찾지 못했어요. 사진을 보면서 직접 입력해 주세요.', 3200);
+      return;
+    }
+    ocrResultData = { items: items };
+    ocrApplied = false;
+    el.ocrRawText.classList.add('hidden');
+    el.ocrRawToggle.textContent = '영수증 원문 보기';
+    el.ocrRawToggle.setAttribute('aria-expanded', 'false');
+    if (state.example || !state.items.some(function (it) { return !isBlankPlaceholder(it); })) {
+      var wasExample = state.example;
+      applyOcr('replace');
+      toast(wasExample
+        ? '영수증에서 ' + items.length + '개 항목을 찾아 예시 항목을 바꿨어요.'
+        : '영수증에서 ' + items.length + '개 항목을 찾아 항목을 채웠어요.', 3200);
+    } else {
+      renderOcrResult();
+      toast('영수증에서 ' + items.length + '개 항목을 찾았어요. 아래에서 반영 방법을 골라 주세요.', 3200);
+    }
+  }
+
+  function handleOcrError() {
+    el.ocrRunBtn.disabled = false;
+    showOcrError('글자 인식을 못 했어요. 인터넷 연결을 확인한 뒤 다시 시도하거나, 사진을 보면서 아래에 직접 입력해 주세요.');
+    toast('글자 인식에 실패했어요. 사진을 보면서 직접 입력해 주세요.', 3200);
+  }
+
+  function runOcr() {
+    if (ocrBusy) return;
+    var src = photo.sourceUrl || photo.dataUrl;
+    if (!src) {
+      toast('먼저 영수증 사진을 올려 주세요.');
+      return;
+    }
+    ocrBusy = true;
+    ocrResultData = null;
+    ocrApplied = false;
+    el.ocrRunBtn.disabled = true;
+    el.ocrActions.classList.add('hidden');
+    showOcrProgress('인식 엔진 불러오는 중…', null);
+    var worker = null;
+    var T = null;
+    loadTesseract()
+      .then(function (mod) {
+        T = mod;
+        return preprocessForOcr(src);
+      })
+      .then(function (canvas) {
+        showOcrProgress('인식 엔진 불러오는 중…', null);
+        return T.createWorker('kor+eng', 1, {
+          logger: function (m) {
+            if (!m || !m.status) return;
+            if (m.status === 'recognizing text') {
+              var pct = Math.max(0, Math.min(100, Math.round((m.progress || 0) * 100)));
+              showOcrProgress('글자 읽는 중 ' + pct + '%', pct);
+            } else {
+              showOcrProgress('인식 엔진 불러오는 중…', null);
+            }
+          }
+        }).then(function (w) {
+          worker = w;
+          return w.recognize(canvas);
+        });
+      })
+      .then(function (res) {
+        var text = (res && res.data && res.data.text) || '';
+        if (worker) { try { worker.terminate(); } catch (e) {} worker = null; }
+        handleOcrText(text);
+      })
+      .catch(function () {
+        if (worker) { try { worker.terminate(); } catch (e) {} worker = null; }
+        handleOcrError();
+      })
+      .then(function () { ocrBusy = false; });
+  }
+
+  window.SplitBillOcr = { parseReceiptText: parseReceiptText, classifyKind: classifyKind };
+
   /* ---------- 복사 ---------- */
   function legacyCopy(text) {
     var ta = document.createElement('textarea');
@@ -1496,6 +2168,13 @@
     saveState(state);
     store.set(K.init, '1');
     newMemberDrinks = true;
+    photo.dataUrl = null;
+    photo.sourceUrl = null;
+    if (photo.objectUrl) { try { URL.revokeObjectURL(photo.objectUrl); } catch (e) {} photo.objectUrl = null; }
+    el.photoNote.textContent = '';
+    clearOcrPanel();
+    renderPhoto();
+    closePhotoModal();
     el.titleInput.value = '';
     el.bankInput.value = '';
     el.noteInput.value = '';
@@ -1622,6 +2301,28 @@
   el.bottomResetBtn.addEventListener('click', handleResetClick);
   el.exampleResetBtn.addEventListener('click', handleResetClick);
 
+  /* ---------- 영수증 사진 · OCR 이벤트 ---------- */
+  el.receiptFileInput.addEventListener('change', function () {
+    var file = el.receiptFileInput.files && el.receiptFileInput.files[0];
+    try { el.receiptFileInput.value = ''; } catch (e) {}
+    if (file) handlePhotoFile(file);
+  });
+  el.photoThumbBtn.addEventListener('click', openPhotoModal);
+  el.photoModalClose.addEventListener('click', closePhotoModal);
+  el.photoModal.addEventListener('click', function (e) { if (e.target === el.photoModal) closePhotoModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePhotoModal(); });
+  el.photoClearBtn.addEventListener('click', clearPhoto);
+  el.ocrRunBtn.addEventListener('click', runOcr);
+  el.ocrRetryBtn.addEventListener('click', runOcr);
+  el.ocrAppendBtn.addEventListener('click', function () { applyOcr('append'); });
+  el.ocrReplaceBtn.addEventListener('click', function () { applyOcr('replace'); });
+  el.ocrRawToggle.addEventListener('click', function () {
+    var open = el.ocrRawText.classList.contains('hidden');
+    el.ocrRawText.classList.toggle('hidden', !open);
+    el.ocrRawToggle.textContent = open ? '영수증 원문 숨기기' : '영수증 원문 보기';
+    el.ocrRawToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
   /* ---------- 홈 화면에 추가 (PWA) ---------- */
   var installCard = $('installCard');
   var installBtn = $('installBtn');
@@ -1702,7 +2403,9 @@
   }
 
   /* ---------- 시작 ---------- */
+  loadPhotoFromStore();
   initInstallUi();
+  renderPhoto();
   syncChips();
   renderExampleBar();
   renderItems();
